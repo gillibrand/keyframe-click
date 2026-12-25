@@ -1,10 +1,11 @@
 import { HelpPanel } from "@components/HelpPanel";
 import { useRouter } from "@router/useRouter";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Banner } from "./Banner";
 import { isDevMode, isKeyboardHandler, isModalOpen } from "@util";
 import { NoteList } from "@components/note";
 import { PreviewProvider } from "./PreviewProvider";
+import { HelpContext } from "./useHelp";
 import { Analytics } from "@vercel/analytics/react";
 
 export function App() {
@@ -12,6 +13,16 @@ export function App() {
 
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isHelpRendered, setIsHelpRendered] = useState(false);
+
+  const helpApi = useMemo(
+    () => ({
+      openHelp() {
+        setIsHelpRendered(true);
+        setIsHelpOpen(true);
+      },
+    }),
+    []
+  );
 
   const handleWillCloseHelp = useCallback(() => {
     setIsHelpOpen(false);
@@ -56,7 +67,9 @@ export function App() {
       <NoteList />
       <Suspense fallback={"..."}>
         <PreviewProvider>
-          <Page />
+          <HelpContext.Provider value={helpApi}>
+            <Page />
+          </HelpContext.Provider>
         </PreviewProvider>
       </Suspense>
       {!isDevMode && <Analytics />}

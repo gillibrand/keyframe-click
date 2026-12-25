@@ -16,6 +16,19 @@
   }
 }
 
+/* A link that looks like a .button. That can't be used on links since they don't match :enabled */
+@layer components {
+  .link-button {
+    @apply bg-neo-blue shadow-hard inline-block rounded-full border-2 border-black px-6 py-2 leading-none text-white select-none;
+    @apply active:shadow-hard-1 hover:brightness-110 active:brightness-95;
+    @apply focus-visible:focus-outline ring-white focus-visible:ring-2;
+  }
+
+  .link-button.is-secondary {
+    @apply bg-white text-black hover:brightness-95 active:brightness-90;
+  }
+}
+
 /* Split buttons. Use two or more next to each other in same parent w/ no other sibling for a unified look */
 @layer components {
   .split-button {
