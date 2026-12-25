@@ -1,5 +1,5 @@
 import { Layers } from "@timeline/Layers";
-import { Callback, isKeyboardHandler, isMac } from "@util";
+import { Callback, isKeyboardHandler, isMac, isModalOpen } from "@util";
 import { useEffect } from "react";
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 export function useGlobalShortcuts({ layers, zoomIn, zoomOut, copyNow }: Props): void {
   useEffect(() => {
     function handleKeydown(e: KeyboardEvent): void {
-      if (isKeyboardHandler(e.target)) return;
+      if (isKeyboardHandler(e.target) || isModalOpen()) return;
 
       const hasModifier = e.metaKey || e.ctrlKey || e.altKey;
 

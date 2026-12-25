@@ -5,7 +5,15 @@ import { CssInfos, CssProp } from "@timeline/CssInfo";
 import { Point, UserDot } from "@timeline/point";
 import { createTimeline, Timeline } from "@timeline/Timeline";
 import { TimelineInspector } from "@timeline/TimelineInspector";
-import { debounce, isKeyboardHandler, isMac, isSpaceBarHandler, IsTouch, throttle } from "@util";
+import {
+  debounce,
+  isKeyboardHandler,
+  isMac,
+  isSpaceBarHandler,
+  IsTouch,
+  prefersReducedMotion,
+  throttle,
+} from "@util";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { useNoteApi } from "@components/note";
@@ -463,7 +471,9 @@ export function TimelinePage() {
 
   useEffect(() => {
     if (playDemo) {
-      previewParentRef.current?.scrollIntoView({ behavior: "smooth" });
+      previewParentRef.current?.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
       playPreview();
     }
   }, [playDemo, playPreview, previewParentRef]);

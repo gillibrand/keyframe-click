@@ -30,11 +30,11 @@ export function Confirm({ children, label, okLabel, onOk, open, onClose }: Props
     <Dialog label={label} ref={dialogApi} open={open} onClose={handleClose}>
       <DialogBody className="DialogBody--message">{children}</DialogBody>
       <DialogFooter>
-        <button className="button is-secondary" onClick={handleCancel}>
+        <button type="button" className="button is-secondary" onClick={handleCancel}>
           Cancel
         </button>
         {/* Extra leading since this long label can wrap on mobile */}
-        <button className="button is-danger py-1 leading-6" onClick={handleOk}>
+        <button type="button" className="button is-danger py-1 leading-6" onClick={handleOk}>
           {okLabel}
         </button>
       </DialogFooter>

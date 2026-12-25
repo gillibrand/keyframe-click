@@ -67,7 +67,6 @@ export const BannerLink = memo(function BannerLink({ href, preload, children }: 
       )}
       {...makeHref()}
       onClick={handleTimelineClick}
-      aria-current={isCurrentRoute}
     >
       {children}
     </a>

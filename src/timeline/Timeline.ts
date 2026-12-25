@@ -1,4 +1,3 @@
-import { IsTouch } from "@util";
 import { ColorName, Colors } from "@util/Colors";
 import {
   asRealDot,
@@ -25,6 +24,17 @@ import { CssInfos } from "./CssInfo";
 import { bullsEye, circle, diamond, ex, willDraw } from "./drawing";
 import { Layers } from "./Layers";
 import { diffPt, findYForXInCurve, nearPt, Point, togglePt, UserDot } from "./point";
+
+/** How long after a touch to ignore mouse events, since browsers also fire fake ones for a tap. */
+const FakeMouseMs = 800;
+
+/**
+ * Checks for a touch event. Don't use `instanceof TouchEvent` since that class does not exist in all
+ * desktop browsers (like Safari) and will throw.
+ */
+function isTouchEvent(e: MouseEvent | TouchEvent): e is TouchEvent {
+  return "touches" in e;
+}
 
 /** Point being actively dragged. */
 type DraggingPoint = {
@@ -196,6 +206,9 @@ export function createTimeline({
   /** The point or handle being dragged. */
   let _dragging: Dragging | null = null;
 
+  /** Last time the canvas was touched. Used to ignore the fake mouse events that follow a tap. */
+  let _lastTouchTime = 0;
+
   let _onDidDraw: (() => void) | undefined;
   let _onIsAdding: ((adding: boolean) => void) | undefined;
   let _onIsMoving: ((moving: boolean) => void) | undefined;
@@ -339,7 +352,7 @@ export function createTimeline({
    * @returns The coordinates of either event type.
    */
   function getEventCoords(e: MouseEvent | TouchEvent) {
-    if (e instanceof MouseEvent) {
+    if (!isTouchEvent(e)) {
       return { x: e.pageX, y: e.pageY, offsetX: e.offsetX, offsetY: e.offsetY };
     } else {
       const touch = e.touches[0] || e.changedTouches[0];
@@ -353,8 +366,19 @@ export function createTimeline({
     }
   }
 
+  function onTouchEnd() {
+    _lastTouchTime = Date.now();
+  }
+
   function onMouseDown(e: MouseEvent | TouchEvent) {
+    const isTouch = isTouchEvent(e);
+    if (isTouch) _lastTouchTime = Date.now();
+
     if (_addingAtUserPoint !== null) return;
+
+    // Already handled as a touch
+    if (!isTouch && Date.now() - _lastTouchTime < FakeMouseMs) return;
+
     _dragging = null;
     const { offsetX, offsetY } = getEventCoords(e);
     const realX = offsetX;
@@ -364,7 +388,7 @@ export function createTimeline({
 
     // force keyboard focus on touch UIs so that the dots turn blue (and you can use keyboard
     // shortcuts with iPad)
-    if (e instanceof TouchEvent) _canvas.focus();
+    if (isTouch) _canvas.focus();
 
     const isConvertClick = e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey;
     let newSelected: number | null = null;
@@ -396,7 +420,8 @@ export function createTimeline({
             break;
           }
 
-          if (p.type === "round") {
+          // Handles are only visible on the selected dot
+          if (p.type === "round" && i === _selectedIndex) {
             if (nearPt(asRealPoint(p.h1), realX, realY)) {
               newSelected = i;
               _dragging = { point: p, handle: p.h1, otherHandle: p.h2 };
@@ -410,10 +435,10 @@ export function createTimeline({
     } finally {
       // Don't deselect points in touch since it's too easy to lose them when scrolling. We could
       // change this to a click event fro deselect, but this seems to work well enough
-      if (!IsTouch || newSelected !== null) setSelectedIndex(newSelected);
+      if (!isTouch || newSelected !== null) setSelectedIndex(newSelected);
     }
 
-    if (_dragging) startDrag(x, y);
+    if (_dragging) startDrag(x, y, isTouch);
   }
 
   let isPastThreshold: (realX: number, realY: number) => boolean = () => false;
@@ -430,7 +455,7 @@ export function createTimeline({
     const realX = pageX - window.scrollX - rect.x;
     const realY = pageY - window.scrollY - rect.y;
 
-    if (e instanceof MouseEvent && !isPastThreshold(realX, realY)) return;
+    if (!isTouchEvent(e) && !isPastThreshold(realX, realY)) return;
     e.preventDefault();
 
     if (!_dragging || ("buttons" in e && e.buttons === 0)) {
@@ -505,10 +530,11 @@ export function createTimeline({
    *
    * @param x Initial x position in user coordinates.
    * @param y Initial y position in user coordinates.
+   * @param isTouch True if started by touch. Otherwise by mouse. Some devices support both.
    */
-  function startDrag(x: number, y: number) {
+  function startDrag(x: number, y: number, isTouch: boolean) {
     isPastThreshold = createThreshold({ x: asRealX(x), y: asRealY(y) }, 2);
-    if (IsTouch) {
+    if (isTouch) {
       document.addEventListener("touchmove", onMouseMoveDrag, { passive: false });
       document.addEventListener("touchend", onMouseUpDrag);
     } else {
@@ -972,11 +998,10 @@ export function createTimeline({
   _canvas.addEventListener("focus", onFocus);
   _canvas.addEventListener("blur", onBlur);
 
-  if (IsTouch) {
-    _canvas.addEventListener("touchstart", onMouseDown, { passive: false });
-  } else {
-    _canvas.addEventListener("mousedown", onMouseDown);
-  }
+  // Always listen for both since some devices, like touchscreen laptops, have both
+  _canvas.addEventListener("touchstart", onMouseDown, { passive: false });
+  _canvas.addEventListener("touchend", onTouchEnd);
+  _canvas.addEventListener("mousedown", onMouseDown);
 
   _canvas.addEventListener("keydown", onKeyDown);
 
@@ -985,6 +1010,7 @@ export function createTimeline({
 
     _canvas.removeEventListener("keydown", onKeyDown);
     _canvas.removeEventListener("touchstart", onMouseDown);
+    _canvas.removeEventListener("touchend", onTouchEnd);
     _canvas.removeEventListener("mousedown", onMouseDown);
     _canvas.removeEventListener("focus", onFocus);
     _canvas.removeEventListener("blur", onBlur);
@@ -1005,7 +1031,15 @@ export function createTimeline({
     const dots = _layers.getDots();
     if (_selectedIndex === null || _selectedIndex >= dots.length) return;
     d.x = Math.max(0, Math.min(d.x, 100));
-    dots[_selectedIndex] = d;
+
+    // The new x might be past other dots. Dots must stay sorted by x, so move it to the right spot.
+    dots.splice(_selectedIndex, 1);
+    let i = _selectedIndex;
+    while (i > 0 && dots[i - 1].x > d.x) i--;
+    while (i < dots.length && dots[i].x < d.x) i++;
+    dots.splice(i, 0, d);
+    _selectedIndex = i;
+
     draw();
   }
 

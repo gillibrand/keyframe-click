@@ -245,6 +245,9 @@ function applyUrlSettings() {
 
   setSetting("previewText", text.slice(0, MaxPreviewTextLength));
   setSetting("previewGraphic", "text");
+
+  url.searchParams.delete("text");
+  history.replaceState(history.state, "", url);
 }
 
 export { applyUrlSettings, useSetting };

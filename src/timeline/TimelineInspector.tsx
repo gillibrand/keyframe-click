@@ -141,7 +141,8 @@ export const TimelineInspector = memo(function Inspector({
   function handleChangeX(x: number) {
     if (!selected || isNaN(x)) return;
     const dot = { ...selected };
-    moveDot(dot, x, selected.y);
+    // Limit this before moving so that the handles move the same distance as the dot
+    moveDot(dot, Math.max(0, Math.min(x, 100)), selected.y);
     onChangeSelectedProps(dot);
   }
 

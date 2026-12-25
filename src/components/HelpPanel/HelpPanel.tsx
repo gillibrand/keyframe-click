@@ -2,7 +2,7 @@ import { CloseButton } from "@components/CloseButton";
 import { Callback, isMac } from "@util";
 import { useIsMountedState } from "@util/hooks";
 import clsx from "clsx";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 
 interface Props {
@@ -34,6 +34,7 @@ export function HelpPanel({ open, didClose, willClose }: Props) {
   }, [open]);
 
   const isMounted = useIsMountedState();
+  const titleId = useId();
 
   return createPortal(
     // This is just to center the dialog
@@ -43,16 +44,20 @@ export function HelpPanel({ open, didClose, willClose }: Props) {
         "rounded-xl bg-black p-3 text-white",
         // Will animate in/out on open/close. Must start with closed classes until mounted to animate on first show
         isMounted && open ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0",
-        "transition-all duration-100"
+        // Only fade for reduced motion. Some transition must still run since its end closes the dialog
+        "transition-all duration-100 motion-reduce:translate-y-0"
       )}
       ref={dialogRef}
+      aria-labelledby={titleId}
       onClose={() => {
         didClose();
       }}
       onTransitionEnd={handleTransitionEnd}
     >
       <header className="flex items-start justify-between gap-4">
-        <h1 className="text-lg font-bold">Keyboard shortcuts</h1>
+        <h1 id={titleId} className="text-lg font-bold">
+          Keyboard shortcuts
+        </h1>
         <CloseButton onClick={willClose} />
       </header>
 

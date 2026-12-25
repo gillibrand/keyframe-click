@@ -54,7 +54,7 @@ export function Tooltip({ children, target }: Props) {
     <div
       className={clsx(
         "text-neo-white z-tooltip pointer-events-none absolute top-0 left-0 rounded-sm bg-black p-1.5 text-xs leading-none whitespace-nowrap select-none",
-        "transition-[opacity,translate] delay-500",
+        "transition-[opacity,translate] delay-500 motion-reduce:translate-y-0",
         isVisible ? "translate-y-0 opacity-100" : "translate-y-0.5 opacity-0"
       )}
       ref={tooltipRef}

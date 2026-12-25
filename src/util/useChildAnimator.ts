@@ -1,4 +1,4 @@
-import { isEl } from "@util";
+import { isEl, prefersReducedMotion } from "@util";
 import { useEffect, useRef } from "react";
 
 export function wipeInWidth(node: HTMLElement) {
@@ -122,6 +122,9 @@ async function animateChanges(
   animateIn: AnimateFn = wipeInWidth,
   animateOut: AnimateFn = wipeOutWidth
 ) {
+  // The DOM is already in its final state, so there is nothing to do without an animation.
+  if (prefersReducedMotion()) return;
+
   for (let i = 0; i < changes.length; i++) {
     const change = changes[i];
     if (change.type !== "childList") continue;

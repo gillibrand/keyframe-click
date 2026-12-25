@@ -24,6 +24,7 @@
   --z-index-menu: 30;
   --z-index-dialog: 40;
   --z-index-toast: 50;
+  --z-index-tooltip: 60;
 
   --font-sans:
     "Lucida Sans", "Lucida Sans Regular", "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana,

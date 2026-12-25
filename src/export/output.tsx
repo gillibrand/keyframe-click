@@ -218,16 +218,8 @@ function genCss(entries: KeyframeEntry[], asHtml?: boolean): string {
 }
 
 function asJsOffset(num: number) {
-  switch (num) {
-    case 0:
-      return "0";
-
-    case 100:
-      return "1";
-
-    default:
-      return String(round2dp(num / 100));
-  }
+  // Percents have 2 decimal places, so we need 4 here to not lose any precision
+  return String(Math.round(num * 100) / 10000);
 }
 
 /**
@@ -469,9 +461,9 @@ function nextSample(slice: TimeSlice, cssProp: CssProp): SamplePlus | null {
  * previous and next samples for the given CSS property and calculates the interpolated value based
  * on the current time slices x relative the prev and next samples.
  *
- * If there is not a previous or next sample, it assumes the previous sample is 0 and the next
- * sample is 100. If both are missing they are assumed to be 0, but this is probably an error, since
- * why are we interpolating something with no samples?
+ * If there is no previous sample, it starts from the default value of the property at 0%. If there is
+ * no next sample, the previous value is held until 100%. If both are missing the default value is
+ * used.
  *
  * @param slice The time slice to interpolate the value for.
  * @param cssProp The CSS property to interpolate the value for.
@@ -480,10 +472,10 @@ function nextSample(slice: TimeSlice, cssProp: CssProp): SamplePlus | null {
 function interpolateValue(slice: TimeSlice, cssProp: CssProp): SamplePlus {
   const prev = prevSample(slice, cssProp);
   const next = nextSample(slice, cssProp);
+  const defaultValue = PairProps[cssProp as PairProp]?.defaultValue ?? 0;
 
   if (!prev && !next) {
     // This is the case if ONLY a propX or propY is set.
-    const defaultValue = PairProps[cssProp as PairProp]?.defaultValue ?? 0;
     return {
       cssProp,
       // FIXME: why don't we know these values from the layer?
@@ -495,7 +487,8 @@ function interpolateValue(slice: TimeSlice, cssProp: CssProp): SamplePlus {
   }
 
   const x1 = prev?.x ?? 0;
-  const y1 = prev?.y ?? 0;
+  // Flipped values are negated on output, but the default should not be, so negate it here to cancel out
+  const y1 = prev?.y ?? (next?.isFlipped ? -defaultValue : defaultValue);
 
   const x2 = next?.x ?? 100;
   const y2 = (next?.y ?? prev?.y)!;
@@ -515,10 +508,20 @@ function interpolateValue(slice: TimeSlice, cssProp: CssProp): SamplePlus {
   };
 }
 
-const BadNameChars = /((^\d)|([^-_a-zA-Z0-9]))/g;
-const LeadDoubleDash = /^--+/;
+const BadNameChars = /[^-_a-zA-Z0-9]/g;
 
-const IllegalNames = new Set(["none", "inherit", "initial", "unset"]);
+/** Names can't start with a digit, a dash then a digit, or (by our choice) multiple dashes. */
+const BadNameStart = /^(-*\d[-\d]*|--+)/;
+
+const IllegalNames = new Set([
+  "none",
+  "inherit",
+  "initial",
+  "unset",
+  "revert",
+  "revert-layer",
+  "default",
+]);
 
 /**
  * Normalizes a CSS animation name to ensure it's valid.
@@ -528,9 +531,12 @@ const IllegalNames = new Set(["none", "inherit", "initial", "unset"]);
  */
 export function normalizeAtRuleName(proposed: string) {
   const firstPass = proposed.replace(BadNameChars, "-");
-  const secondsPass = firstPass.replace(LeadDoubleDash, "-");
+  const secondsPass = firstPass.replace(BadNameStart, "-");
 
-  return IllegalNames.has(secondsPass) ? secondsPass + "-" : secondsPass;
+  // A dash is not legal on its own
+  if (secondsPass === "-") return "_";
+
+  return IllegalNames.has(secondsPass.toLowerCase()) ? secondsPass + "-" : secondsPass;
 }
 
 /**

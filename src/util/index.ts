@@ -70,6 +70,16 @@ export type Callback = () => unknown;
 export function nullFn(): void {}
 
 /**
+ * Checks the user's current motion preference. Call this when an animation is about to run, instead
+ * of caching it, since the setting can change while the app is open.
+ *
+ * @returns True if the user asked their system to minimize motion.
+ */
+export function prefersReducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/**
  * Type guard to check if a node is a full DOM element.
  *
  * @param node Node to check.
@@ -118,19 +128,26 @@ export function isSpaceBarHandler(el: HTMLElement | EventTarget | null): boolean
   );
 }
 
+/** Input types that don't accept typed characters, so are safe to use with global shortcuts. */
+const NonTypingInputs = new Set(["radio", "checkbox", "range"]);
+
 /**
- * Checks if the element natively handles keyboard events. This is used to ignore keyboard events on
- * elements that natively handle them, like input, textarea, and select elements instead of handling
- * them with global handlers.
+ * Checks if the element natively handles typed characters. This is used to ignore keyboard events on
+ * those elements instead of handling them with global handlers.
  *
  * @param el Element to check.
- * @returns True if the element is a keyboard handler. This is true for input, textarea, and select
- *   elements. This is used to check if the element is a keyboard handler, so that we can prevent
- *   the default behavior of
+ * @returns True for textarea, select, and input elements, except inputs that can't be typed in, like
+ *   radio buttons.
  */
 export function isKeyboardHandler(el: HTMLElement | EventTarget | null): boolean {
   if (!isEl(el)) return false;
-  return el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT";
+  if (el instanceof HTMLInputElement) return !NonTypingInputs.has(el.type);
+  return el.tagName === "TEXTAREA" || el.tagName === "SELECT";
+}
+
+/** @returns True if a modal dialog is open, so global shortcuts should not affect the page behind it. */
+export function isModalOpen(): boolean {
+  return document.body.classList.contains("is-dialog-open");
 }
 
 /** @returns True if the current platform is a Mac. This is based on the navigator.platform value. */

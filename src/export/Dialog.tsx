@@ -1,5 +1,5 @@
 import Tail from "@images/tail.svg?react";
-import { Callback } from "@util";
+import { Callback, prefersReducedMotion } from "@util";
 import clsx from "clsx";
 import {
   forwardRef,
@@ -78,7 +78,8 @@ export const Dialog = forwardRef<DialogApi, DialogProps>(function Dialog(
 
     await dialog.animate(
       {
-        scale: [1, 0.9],
+        // Only fade for reduced motion
+        scale: prefersReducedMotion() ? [1, 1] : [1, 0.9],
         opacity: [1, 0],
       },
       AnimOptions
@@ -120,7 +121,7 @@ export const Dialog = forwardRef<DialogApi, DialogProps>(function Dialog(
         dialog.classList.add("is-open");
         const anim = dialog.animate(
           {
-            scale: [0.9, 1],
+            scale: prefersReducedMotion() ? [1, 1] : [0.9, 1],
             opacity: [0, 1],
           },
           AnimOptions

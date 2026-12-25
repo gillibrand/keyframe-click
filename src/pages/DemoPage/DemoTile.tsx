@@ -77,7 +77,7 @@ export function DemoTile({ name, className, children, demoName }: Props) {
 
     sendNote(`Opened "${name}"`, 4000);
 
-    GlobalLayers.replaceLayers(JSON.parse(JSON.stringify(demo.layers)));
+    GlobalLayers.replaceLayers(structuredClone(demo.layers));
     gotoTimeline({ playDemo: true });
   }
 
@@ -97,23 +97,26 @@ export function DemoTile({ name, className, children, demoName }: Props) {
   const { ...hoverProps } = useHoverSoon(preload, 300);
 
   return (
-    <button
-      className={clsx(
-        "bg-neo-white shadow-hard group block w-full cursor-pointer overflow-hidden rounded-2xl border-2 border-black p-0 text-start",
-        "focus-visible:focus-outline ring-white focus-visible:ring-2",
-        className
-      )}
-      onClick={loadDemo}
-      aria-label={`Open demo: ${name}`}
-      {...hoverProps}
-    >
-      <div className="bg-neo-blue flex items-center justify-between px-3 py-2 text-white group-hover:brightness-110">
-        <h2 className="text-lg font-bold sm:text-xl">{name}</h2>
-        <Play className="transition-transform group-hover:translate-x-1" />
-      </div>
+    <>
+      <button
+        className={clsx(
+          "bg-neo-white shadow-hard group block w-full cursor-pointer overflow-hidden rounded-2xl border-2 border-black p-0 text-start",
+          "focus-visible:focus-outline ring-white focus-visible:ring-2",
+          className
+        )}
+        onClick={loadDemo}
+        aria-label={`Open demo: ${name}`}
+        {...hoverProps}
+      >
+        <div className="bg-neo-blue flex items-center justify-between px-3 py-2 text-white group-hover:brightness-110">
+          <h2 className="text-lg font-bold sm:text-xl">{name}</h2>
+          <Play className="transition-transform motion-safe:group-hover:translate-x-1" />
+        </div>
 
-      <div className="bg-neo-white px-3 py-2">{children}</div>
+        <div className="bg-neo-white px-3 py-2">{children}</div>
+      </button>
 
+      {/* Keep outside of the button. React events bubble through portals, so clicks in the dialog would also click the tile. */}
       {isConfirm && (
         <Confirm
           label="Open demo?"
@@ -127,6 +130,6 @@ export function DemoTile({ name, className, children, demoName }: Props) {
           </p>
         </Confirm>
       )}
-    </button>
+    </>
   );
 }

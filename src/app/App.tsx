@@ -2,7 +2,7 @@ import { HelpPanel } from "@components/HelpPanel";
 import { useRouter } from "@router/useRouter";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { Banner } from "./Banner";
-import { isDevMode, isKeyboardHandler } from "@util";
+import { isDevMode, isKeyboardHandler, isModalOpen } from "@util";
 import { NoteList } from "@components/note";
 import { PreviewProvider } from "./PreviewProvider";
 import { Analytics } from "@vercel/analytics/react";
@@ -25,7 +25,7 @@ export function App() {
     function toggleHelp(e: KeyboardEvent) {
       switch (e.key) {
         case "?":
-          if (isKeyboardHandler(e.target)) return;
+          if (isKeyboardHandler(e.target) || isModalOpen()) return;
 
           setIsHelpOpen((prevOpen) => {
             if (prevOpen === true) {

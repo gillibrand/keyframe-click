@@ -116,7 +116,7 @@
       @apply -mx-4 grid-cols-[100%_100%] gap-6 px-4;
 
       @apply my-0 ps-4 pb-[8px];
-      @apply scrollbar-none snap-x snap-mandatory scroll-p-4 overflow-x-scroll overflow-y-hidden scroll-smooth;
+      @apply scrollbar-none snap-x snap-mandatory scroll-p-4 overflow-x-scroll overflow-y-hidden motion-safe:scroll-smooth;
     }
   }
 }

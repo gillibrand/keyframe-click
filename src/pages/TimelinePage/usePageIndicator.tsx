@@ -1,4 +1,5 @@
 import { PageIndicator } from "@components/PageIndicator";
+import { prefersReducedMotion } from "@util";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 export function usePageIndicator(label: string) {
@@ -14,7 +15,11 @@ export function usePageIndicator(label: string) {
     setChecked(checked);
 
     const visiblePane = checked ? page2Ref.current : page1Ref.current;
-    visiblePane.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    visiblePane.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      block: "nearest",
+      inline: "center",
+    });
   }, []);
 
   useEffect(function initScrollObserver() {
