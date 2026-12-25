@@ -1,10 +1,9 @@
 import { usePreviewApi } from "@app/usePreviewApi";
 import { Duration, TimeUnit, useSetting } from "@app/useSettings";
-import astroSrc from "@images/astro.png";
-import heartSrc from "@images/heart.png";
 import { debounce, nullFn, unreachable } from "@util";
 import { ReactElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./Preview.css";
+import { PreviewGraphic } from "./PreviewGraphic";
 import { ProgressBar } from "./ProgressBar";
 
 export type Speed = 1 | 0.5 | 0.25 | 0.1;
@@ -234,27 +233,6 @@ export function usePreview({ keyframeText }: Props): UsePreview {
 
   const [previewText] = useSetting("previewText", HelloWorld);
 
-  function renderGraphic() {
-    switch (graphic) {
-      case "astro":
-        return <img src={astroSrc} className="Preview__astro" />;
-
-      case "ball":
-        return <div className="Preview__ball" />;
-
-      case "heart":
-        return <img src={heartSrc} className="Preview__heart" />;
-
-      case "text":
-        return <div className="Preview__text">{normalizePreviewText(previewText)}</div>;
-
-      default: {
-        unreachable(graphic);
-        return <img src={astroSrc} className="Preview__astro" />;
-      }
-    }
-  }
-
   const preview = (
     <div
       className="tile grid flex-1 cursor-pointer place-items-center overflow-hidden bg-white"
@@ -267,7 +245,7 @@ export function usePreview({ keyframeText }: Props): UsePreview {
       <div className="relative border-1 border-dashed border-gray-300">
         <style>{namedKeyframes}</style>
         <div className="Preview__graphic" ref={graphicRef}>
-          {renderGraphic()}
+          <PreviewGraphic graphic={graphic} text={normalizePreviewText(previewText)} />
         </div>
       </div>
 

@@ -1,36 +1,38 @@
 import { DemoTile } from "./DemoTile";
+import { StartOver } from "./StartOver";
 
 export function DemoPage() {
   return (
     <main>
-      <div className="wrapper space-y-6">
-        <DemoTile name="Black hole" demoName={"BlackHole"}>
-          <p> Spin and shrink a deleted element into oblivion.</p>
-        </DemoTile>
+      <div className="mx-auto w-full max-w-[1100px] space-y-10 px-4 pt-4 pb-8">
+        {/* Fits as many columns as there is room for, up to 3 at the max width */}
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-6">
+          <DemoTile name="Black hole" demoName="BlackHole">
+            Spin and shrink a deleted element into oblivion.
+          </DemoTile>
 
-        <DemoTile name="Bounce in" demoName={"Bounce"}>
-          <p>Drop down and bounce to a stop.</p>
-        </DemoTile>
+          <DemoTile name="Bounce in" demoName="Bounce">
+            Drop down and bounce to a stop.
+          </DemoTile>
 
-        <DemoTile name="Floating in space" demoName={"Floating"}>
-          <p>Slowly bob up and down in place.</p>
-        </DemoTile>
+          <DemoTile name="Floating in space" demoName="Floating">
+            Slowly bob up and down in place.
+          </DemoTile>
 
-        <DemoTile name="Heartbeat" demoName={"Heartbeat"}>
-          <p>Lub-dub. Lub-dub.</p>
-        </DemoTile>
+          <DemoTile name="Heartbeat" demoName="Heartbeat">
+            Lub-dub. Lub-dub.
+          </DemoTile>
 
-        <DemoTile name="Home run" demoName={"HomeRun"}>
-          <p>Smash an element into the distance.</p>
-        </DemoTile>
+          <DemoTile name="Home run" demoName="HomeRun">
+            Smash an element into the distance.
+          </DemoTile>
 
-        <DemoTile name="Success message" demoName={"CourseClear"}>
-          <p>Show a brief status message, then slide it away.</p>
-        </DemoTile>
+          <DemoTile name="Success message" demoName="CourseClear">
+            Show a brief status message, then slide it away.
+          </DemoTile>
+        </ul>
 
-        <DemoTile name="Start over" demoName={"NewTimeline"} className="mt-16">
-          <p>A basic timeline to start from.</p>
-        </DemoTile>
+        <StartOver />
       </div>
     </main>
   );

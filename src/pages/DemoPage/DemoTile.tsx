@@ -1,135 +1,115 @@
-import { usePreviewApi } from "@app/usePreviewApi";
-import { useSetting } from "@app/useSettings";
-import { Confirm } from "@components/Confirm/Confirm";
-import { useNoteApi } from "@components/note";
-import Play from "@images/play-large.svg?react";
-import { useRouter } from "@router/useRouter";
-import { GlobalLayers } from "@timeline/Layers";
+import { prefersReducedMotion } from "@util";
 import clsx from "clsx";
-import { PropsWithChildren, useCallback, useState } from "react";
-import { DemoName, isJsonDemo, loadJsonDemo } from "./demoLoader";
-import { SavedDemo } from "./demoTypes";
-import { useHoverSoon } from "@util/hooks";
+import { PropsWithChildren, useEffect, useId, useRef, useState } from "react";
+import { DemoName } from "./demoLoader";
+import { DemoStage, PlayMode } from "./DemoStage";
+import { useDemo } from "./useDemo";
 
 interface Props extends PropsWithChildren {
-  /** Name of the demo. Not too long. Sentence case. Used for header and tooltips. */
+  /** Name of the demo. Not too long. Sentence case. */
   name: string;
 
-  className?: string;
-
   demoName: DemoName;
-
-  emoji?: string;
 }
 
-/** An demo entry on the demo page. A tile with a button. */
-export function DemoTile({ name, className, children, demoName }: Props) {
-  const { sendNote } = useNoteApi();
+/**
+ * A card in the demo gallery. The entire card is a button to open the demo. Plays a preview on
+ * hover and keyboard focus, or when scrolled into view on devices that can't hover.
+ */
+export function DemoTile({ name, children, demoName }: Props) {
+  const { demo, openDemo, confirmDialog } = useDemo(demoName, {
+    confirmLabel: "Open demo?",
+    okLabel: "Replace timeline with demo",
+    action: "Opening a demo",
+    doneNote: `Opened "${name}"`,
+  });
 
-  const { gotoTimeline } = useRouter();
-  const [isConfirm, setIsConfirm] = useState(false);
+  const [playMode, setPlayMode] = useState<PlayMode>("stopped");
+  const tileRef = useRef<HTMLLIElement>(null);
+  const descriptionId = useId();
 
-  async function loadDemo() {
-    try {
-      const savedDemo = await loadJsonDemo(demoName);
+  function play(mode: PlayMode) {
+    if (!prefersReducedMotion()) setPlayMode(mode);
+  }
 
-      // Convert to JSON for easy compare. Not that efficient though.
-      const currentLayersJson = GlobalLayers.asJson();
-      const isSameLayers = isJsonDemo(currentLayersJson);
+  function stop() {
+    setPlayMode("stopped");
+  }
 
-      if (!isSameLayers) {
-        setIsConfirm(true);
-        return;
-      }
+  useEffect(
+    function playOnScrollWithoutHover() {
+      if (!demo || !tileRef.current) return;
+      if (!window.matchMedia("(hover: none)").matches) return;
 
-      gotoDemo(savedDemo);
-    } catch (e) {
-      console.error("Failed to load demo file", e);
-      window.alert(
-        `The "${name}" demo is missing. This web page might be out-of-date.\n\nReload this page and try again.`
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) play("once");
+          else stop();
+        },
+        { threshold: 0.75 }
       );
-    }
-  }
 
-  const { setIsRepeat } = usePreviewApi();
-  const [, setPreviewGraphic] = useSetting("previewGraphic", "astro");
-  const [, setPreviewDurationTime] = useSetting("previewDurationTime", 1);
-  const [, setPreviewDurationUnit] = useSetting("previewDurationUnit", "s");
-  const [, setMaxY] = useSetting("maxY", 110);
-
-  async function gotoDemo(demo?: SavedDemo) {
-    if (!demo) demo = await loadJsonDemo(demoName);
-
-    if (demo.previewGraphic) {
-      setPreviewGraphic(demo.previewGraphic);
-    }
-
-    if (demo.previewDurationTime && demo.previewDurationUnit) {
-      setPreviewDurationTime(demo.previewDurationTime);
-      setPreviewDurationUnit(demo.previewDurationUnit);
-    }
-
-    if (demo.maxY) {
-      setMaxY(demo.maxY);
-    }
-
-    setIsRepeat(demo.repeat === true);
-
-    sendNote(`Opened "${name}"`, 4000);
-
-    GlobalLayers.replaceLayers(structuredClone(demo.layers));
-    gotoTimeline({ playDemo: true });
-  }
-
-  /**
-   * Preloads the JSON for a demo file on hover to reduce the delay after the click (mostly seen in
-   * Firefox). There is still a window if the load is very slow where the user can click and not see
-   * anything for a while. It's like following a normal link on a web page though. Could add a
-   * debounced loading message if I see this more, but seems more than fast enough with preload.
-   */
-  const preload = useCallback(
-    function preload() {
-      loadJsonDemo(demoName);
+      observer.observe(tileRef.current);
+      return () => observer.disconnect();
     },
-    [demoName]
+    [demo]
   );
 
-  const { ...hoverProps } = useHoverSoon(preload, 300);
-
   return (
-    <>
-      <button
+    <li
+      ref={tileRef}
+      className="DemoTile group"
+      onPointerEnter={(e) => {
+        if (e.pointerType !== "touch") play("loop");
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "touch") stop();
+      }}
+    >
+      <div
         className={clsx(
-          "bg-neo-white shadow-hard group block w-full cursor-pointer overflow-hidden rounded-2xl border-2 border-black p-0 text-start",
-          "focus-visible:focus-outline ring-white focus-visible:ring-2",
-          className
+          "shadow-hard relative flex h-full flex-col overflow-hidden rounded-2xl border-2 border-black bg-white",
+          "transition-[translate,box-shadow] duration-100",
+          "group-active:shadow-hard-1 motion-safe:group-active:translate-px",
+          "has-focus-visible:focus-outline ring-white has-focus-visible:ring-2"
         )}
-        onClick={loadDemo}
-        aria-label={`Open demo: ${name}`}
-        {...hoverProps}
       >
-        <div className="bg-neo-blue flex items-center justify-between px-3 py-2 text-white group-hover:brightness-110">
-          <h2 className="text-lg font-bold sm:text-xl">{name}</h2>
-          <Play className="transition-transform motion-safe:group-hover:translate-x-1" />
+        <DemoStage
+          demo={demo}
+          animationName={`demo-${demoName}`}
+          playMode={playMode}
+          onEnd={stop}
+        />
+
+        <div className="bg-neo-blue flex grow flex-col gap-1 px-4 py-3 text-white">
+          <h2 className="text-lg font-bold sm:text-xl">
+            <button
+              // Stretch the click area over the entire card
+              className="cursor-pointer text-start outline-none after:absolute after:inset-0 after:content-['']"
+              onClick={openDemo}
+              onFocus={(e) => {
+                if (e.currentTarget.matches(":focus-visible")) play("loop");
+              }}
+              onBlur={stop}
+              aria-label={`Open demo: ${name}`}
+              aria-describedby={descriptionId}
+            >
+              {name}
+            </button>
+          </h2>
+
+          <p id={descriptionId}>{children}</p>
+
+          <div
+            className="mt-auto pt-2 font-bold decoration-2 underline-offset-4 group-hover:underline"
+            aria-hidden="true"
+          >
+            Open in editor
+          </div>
         </div>
+      </div>
 
-        <div className="bg-neo-white px-3 py-2">{children}</div>
-      </button>
-
-      {/* Keep outside of the button. React events bubble through portals, so clicks in the dialog would also click the tile. */}
-      {isConfirm && (
-        <Confirm
-          label="Open demo?"
-          okLabel="Replace timeline with demo"
-          open={isConfirm}
-          onOk={gotoDemo}
-          onClose={() => setIsConfirm(false)}
-        >
-          <p>
-            Opening a demo will replace your current timeline. <br /> You cannot undo this.
-          </p>
-        </Confirm>
-      )}
-    </>
+      {confirmDialog}
+    </li>
   );
 }
