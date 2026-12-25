@@ -5,7 +5,7 @@ import { Select } from "@components/Select";
 import Play from "@images/play.svg?react";
 import Stop from "@images/stop.svg?react";
 import { memo, useId } from "react";
-import { Graphic, MaxPreviewTextLength } from "./previewTypes";
+import { DefaultPreviewText, Graphic, MaxPreviewTextLength } from "./previewTypes";
 import { Speed } from "./usePreview";
 import { useChildAnimator, wipeInHeight, wipeOutHeight } from "@util/useChildAnimator";
 import { stopEvent } from "@util";
@@ -72,7 +72,7 @@ export const PreviewInspector = memo(function PreviewInspector({
     animateOut: wipeOutHeight,
   });
 
-  const [previewText, setPreviewTextSetting] = useSetting("previewText", "Hello, World!");
+  const [previewText, setPreviewTextSetting] = useSetting("previewText", DefaultPreviewText);
 
   function setPreviewText(text: string) {
     setPreviewTextSetting(text.slice(0, MaxPreviewTextLength));

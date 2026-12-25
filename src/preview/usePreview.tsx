@@ -4,6 +4,7 @@ import { debounce, nullFn, unreachable } from "@util";
 import { ReactElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./Preview.css";
 import { PreviewGraphic } from "./PreviewGraphic";
+import { DefaultPreviewText } from "./previewTypes";
 import { ProgressBar } from "./ProgressBar";
 
 export type Speed = 1 | 0.5 | 0.25 | 0.1;
@@ -35,12 +36,10 @@ interface PreviousState {
   speed: Speed;
 }
 
-const HelloWorld = "Hello, World!";
-
 function normalizePreviewText(text: string) {
   text = text.trim();
 
-  if (text.length === 0) return HelloWorld;
+  if (text.length === 0) return DefaultPreviewText;
 
   return text;
 }
@@ -231,7 +230,7 @@ export function usePreview({ keyframeText }: Props): UsePreview {
   // This key is used to force a remount of the ProgressPlayer, effectively restarting it. React is weird.
   const progressPlayerKey = useMemo(() => String(iterationCount), [iterationCount]);
 
-  const [previewText] = useSetting("previewText", HelloWorld);
+  const [previewText] = useSetting("previewText", DefaultPreviewText);
 
   const preview = (
     <div

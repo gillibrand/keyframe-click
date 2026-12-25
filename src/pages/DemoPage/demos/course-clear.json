@@ -1,6 +1,7 @@
 {
   "previewDurationTime": 2,
   "previewDurationUnit": "s",
+  "previewText": "Success!",
   "previewGraphic": "text",
   "maxY": 110,
 

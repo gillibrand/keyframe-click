@@ -2,6 +2,7 @@ import { usePreviewApi } from "@app/usePreviewApi";
 import { useSetting } from "@app/useSettings";
 import { Confirm } from "@components/Confirm/Confirm";
 import { useNoteApi } from "@components/note";
+import { DefaultPreviewText } from "@preview/previewTypes";
 import { useRouter } from "@router/useRouter";
 import { GlobalLayers } from "@timeline/Layers";
 import { useEffect, useState } from "react";
@@ -40,6 +41,7 @@ export function useDemo(demoName: DemoName, { confirmLabel, okLabel, action, don
   const [isConfirm, setIsConfirm] = useState(false);
 
   const [, setPreviewGraphic] = useSetting("previewGraphic", "astro");
+  const [, setPreviewText] = useSetting("previewText", DefaultPreviewText);
   const [, setPreviewDurationTime] = useSetting("previewDurationTime", 1);
   const [, setPreviewDurationUnit] = useSetting("previewDurationUnit", "s");
   const [, setMaxY] = useSetting("maxY", 110);
@@ -67,6 +69,10 @@ export function useDemo(demoName: DemoName, { confirmLabel, okLabel, action, don
 
     if (demo.previewGraphic) {
       setPreviewGraphic(demo.previewGraphic);
+    }
+
+    if (demo.previewText) {
+      setPreviewText(demo.previewText);
     }
 
     if (demo.previewDurationTime && demo.previewDurationUnit) {

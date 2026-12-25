@@ -1,5 +1,6 @@
 import { getCssKeyframeAnimation } from "@export/output";
 import { PreviewGraphic } from "@preview/PreviewGraphic";
+import { DefaultPreviewText } from "@preview/previewTypes";
 import { Layers } from "@timeline/Layers";
 import { useMemo } from "react";
 import { SavedDemo } from "./demoTypes";
@@ -48,7 +49,10 @@ export function DemoStage({ demo, animationName, playMode, onEnd }: Props) {
             }
             onAnimationEnd={onEnd}
           >
-            <PreviewGraphic graphic={demo.previewGraphic ?? "astro"} text="Success!" />
+            <PreviewGraphic
+              graphic={demo.previewGraphic ?? "astro"}
+              text={demo.previewText ?? DefaultPreviewText}
+            />
           </div>
         </div>
       )}

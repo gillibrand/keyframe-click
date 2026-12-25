@@ -10,6 +10,9 @@ const DemoPaths = {
   Bounce: "./demos/bounce.json",
   Heartbeat: "./demos/heartbeat.json",
   HomeRun: "./demos/home-run.json",
+  BlastOff: "./demos/blast-off.json",
+  Nope: "./demos/nope.json",
+  RingRing: "./demos/ring-ring.json",
 } as const;
 
 export type DemoName = keyof typeof DemoPaths;

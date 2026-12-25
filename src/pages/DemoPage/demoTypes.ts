@@ -10,6 +10,10 @@ export interface SavedDemo {
   previewDurationTime?: number;
   previewDurationUnit?: TimeUnit;
   previewGraphic?: Graphic;
+
+  /** Text to show if the graphic is "text". */
+  previewText?: string;
+
   layers: RealLayer[];
   repeat?: boolean;
   maxY?: number;

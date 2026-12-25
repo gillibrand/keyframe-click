@@ -1,0 +1,131 @@
+{
+  "previewGraphic": "text",
+  "previewText": "Nope!",
+  "previewDurationTime": 600,
+  "previewDurationUnit": "ms",
+  "maxY": 30,
+  "layers": [
+    {
+      "cssProp": "translateX",
+      "dots": [
+        {
+          "space": "user",
+          "x": 0,
+          "y": 0,
+          "h1": {
+            "x": -10,
+            "y": 0
+          },
+          "h2": {
+            "x": 10,
+            "y": 0
+          },
+          "type": "square"
+        },
+        {
+          "space": "user",
+          "x": 12,
+          "y": -20,
+          "h1": {
+            "x": 7.2,
+            "y": -20
+          },
+          "h2": {
+            "x": 16.8,
+            "y": -20
+          },
+          "type": "round"
+        },
+        {
+          "space": "user",
+          "x": 27,
+          "y": 20,
+          "h1": {
+            "x": 21,
+            "y": 20
+          },
+          "h2": {
+            "x": 33,
+            "y": 20
+          },
+          "type": "round"
+        },
+        {
+          "space": "user",
+          "x": 42,
+          "y": -16,
+          "h1": {
+            "x": 36,
+            "y": -16
+          },
+          "h2": {
+            "x": 48,
+            "y": -16
+          },
+          "type": "round"
+        },
+        {
+          "space": "user",
+          "x": 57,
+          "y": 14,
+          "h1": {
+            "x": 51,
+            "y": 14
+          },
+          "h2": {
+            "x": 63,
+            "y": 14
+          },
+          "type": "round"
+        },
+        {
+          "space": "user",
+          "x": 72,
+          "y": -8,
+          "h1": {
+            "x": 66.4,
+            "y": -8
+          },
+          "h2": {
+            "x": 77.6,
+            "y": -8
+          },
+          "type": "round"
+        },
+        {
+          "space": "user",
+          "x": 86,
+          "y": 4,
+          "h1": {
+            "x": 80.4,
+            "y": 4
+          },
+          "h2": {
+            "x": 91.6,
+            "y": 4
+          },
+          "type": "round"
+        },
+        {
+          "space": "user",
+          "x": 100,
+          "y": 0,
+          "h1": {
+            "x": 94.4,
+            "y": 0
+          },
+          "h2": {
+            "x": 105.6,
+            "y": 0
+          },
+          "type": "round"
+        }
+      ],
+      "isFlipped": false,
+      "sampleCount": 20,
+      "samples": null,
+      "id": "c7b4c39b-9377-4782-9e16-276f6ba38884",
+      "units": "px"
+    }
+  ]
+}

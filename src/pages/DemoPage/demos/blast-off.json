@@ -1,0 +1,332 @@
+{
+  "previewGraphic": "astro",
+  "previewDurationTime": 2,
+  "previewDurationUnit": "s",
+  "maxY": 260,
+  "layers": [
+    {
+      "cssProp": "translateY",
+      "dots": [
+        {
+          "space": "user",
+          "x": 0,
+          "y": 0,
+          "h1": {
+            "x": -6,
+            "y": 0
+          },
+          "h2": {
+            "x": 6,
+            "y": 0
+          },
+          "type": "round"
+        },
+        {
+          "space": "user",
+          "x": 15,
+          "y": -10,
+          "h1": {
+            "x": 9,
+            "y": -10
+          },
+          "h2": {
+            "x": 21,
+            "y": -10
+          },
+          "type": "round"
+        },
+        {
+          "space": "user",
+          "x": 48,
+          "y": -10,
+          "h1": {
+            "x": 34.8,
+            "y": -10
+          },
+          "h2": {
+            "x": 61.2,
+            "y": -10
+          },
+          "type": "round"
+        },
+        {
+          "space": "user",
+          "x": 100,
+          "y": 250,
+          "h1": {
+            "x": 90,
+            "y": 250
+          },
+          "h2": {
+            "x": 110,
+            "y": 250
+          },
+          "type": "square"
+        }
+      ],
+      "isFlipped": true,
+      "sampleCount": 25,
+      "samples": null,
+      "id": "d6b190c5-0838-4847-b143-c5c64252ec16",
+      "units": "%"
+    },
+    {
+      "cssProp": "scaleY",
+      "dots": [
+        {
+          "space": "user",
+          "x": 0,
+          "y": 100,
+          "h1": {
+            "x": -6,
+            "y": 100
+          },
+          "h2": {
+            "x": 6,
+            "y": 100
+          },
+          "type": "round"
+        },
+        {
+          "space": "user",
+          "x": 15,
+          "y": 86,
+          "h1": {
+            "x": 9,
+            "y": 86
+          },
+          "h2": {
+            "x": 21,
+            "y": 86
+          },
+          "type": "round"
+        },
+        {
+          "space": "user",
+          "x": 48,
+          "y": 86,
+          "h1": {
+            "x": 43.2,
+            "y": 86
+          },
+          "h2": {
+            "x": 52.8,
+            "y": 86
+          },
+          "type": "round"
+        },
+        {
+          "space": "user",
+          "x": 60,
+          "y": 112,
+          "h1": {
+            "x": 55.2,
+            "y": 112
+          },
+          "h2": {
+            "x": 64.8,
+            "y": 112
+          },
+          "type": "round"
+        },
+        {
+          "space": "user",
+          "x": 100,
+          "y": 112,
+          "h1": {
+            "x": 84,
+            "y": 112
+          },
+          "h2": {
+            "x": 116,
+            "y": 112
+          },
+          "type": "round"
+        }
+      ],
+      "isFlipped": false,
+      "sampleCount": 15,
+      "samples": null,
+      "id": "2b1dfeaa-c11c-4b80-b429-46a760d60b17",
+      "units": "%"
+    },
+    {
+      "cssProp": "translateX",
+      "dots": [
+        {
+          "space": "user",
+          "x": 0,
+          "y": 0,
+          "h1": {
+            "x": -10,
+            "y": 0
+          },
+          "h2": {
+            "x": 10,
+            "y": 0
+          },
+          "type": "square"
+        },
+        {
+          "space": "user",
+          "x": 15,
+          "y": 0,
+          "h1": {
+            "x": 5,
+            "y": 0
+          },
+          "h2": {
+            "x": 25,
+            "y": 0
+          },
+          "type": "square"
+        },
+        {
+          "space": "user",
+          "x": 19,
+          "y": 4,
+          "h1": {
+            "x": 9,
+            "y": 4
+          },
+          "h2": {
+            "x": 29,
+            "y": 4
+          },
+          "type": "square"
+        },
+        {
+          "space": "user",
+          "x": 23,
+          "y": -4,
+          "h1": {
+            "x": 13,
+            "y": -4
+          },
+          "h2": {
+            "x": 33,
+            "y": -4
+          },
+          "type": "square"
+        },
+        {
+          "space": "user",
+          "x": 27,
+          "y": 4,
+          "h1": {
+            "x": 17,
+            "y": 4
+          },
+          "h2": {
+            "x": 37,
+            "y": 4
+          },
+          "type": "square"
+        },
+        {
+          "space": "user",
+          "x": 31,
+          "y": -4,
+          "h1": {
+            "x": 21,
+            "y": -4
+          },
+          "h2": {
+            "x": 41,
+            "y": -4
+          },
+          "type": "square"
+        },
+        {
+          "space": "user",
+          "x": 35,
+          "y": 4,
+          "h1": {
+            "x": 25,
+            "y": 4
+          },
+          "h2": {
+            "x": 45,
+            "y": 4
+          },
+          "type": "square"
+        },
+        {
+          "space": "user",
+          "x": 39,
+          "y": -4,
+          "h1": {
+            "x": 29,
+            "y": -4
+          },
+          "h2": {
+            "x": 49,
+            "y": -4
+          },
+          "type": "square"
+        },
+        {
+          "space": "user",
+          "x": 43,
+          "y": 4,
+          "h1": {
+            "x": 33,
+            "y": 4
+          },
+          "h2": {
+            "x": 53,
+            "y": 4
+          },
+          "type": "square"
+        },
+        {
+          "space": "user",
+          "x": 47,
+          "y": -4,
+          "h1": {
+            "x": 37,
+            "y": -4
+          },
+          "h2": {
+            "x": 57,
+            "y": -4
+          },
+          "type": "square"
+        },
+        {
+          "space": "user",
+          "x": 51,
+          "y": 0,
+          "h1": {
+            "x": 41,
+            "y": 0
+          },
+          "h2": {
+            "x": 61,
+            "y": 0
+          },
+          "type": "square"
+        },
+        {
+          "space": "user",
+          "x": 100,
+          "y": 0,
+          "h1": {
+            "x": 90,
+            "y": 0
+          },
+          "h2": {
+            "x": 110,
+            "y": 0
+          },
+          "type": "square"
+        }
+      ],
+      "isFlipped": false,
+      "sampleCount": 0,
+      "samples": null,
+      "id": "149f68d3-c230-4f89-adbf-23996360ba6b",
+      "units": "%"
+    }
+  ]
+}
